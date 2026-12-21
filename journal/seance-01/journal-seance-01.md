@@ -35,7 +35,7 @@ Une ligne par étape, remplie pendant le travail.
 | 21:00 | 1 | Complété les trous de `liste.html` (`lang="fr"`, `charset="UTF-8"`, `header`, `nav`, `main`, `footer`, lien `detail.html`). Ajouté 3 équipements (Disponible, En panne, Prêté). Validé sur validator.w3.org. | Les liens « Voir » pointaient vers `details.html` (fichier inexistant) et les états ne respectaient pas la consigne. | Corrigé les liens en `detail.html`, remplacé « En prêt » par « Prêté » et ajouté « En panne » : 0 erreur. |
 | 21:20 | 2 | Créé `formulaire.html` avec le même squelette. Complété `name="emprunteur"`, `type="email"`, `type="date"`, `type="submit"`. Ajouté les équipements dans le `select` (avec `required` et une option vide par défaut). | J'avais collé le formulaire sans le squelette de page et oublié d'enregistrer. | Repris le squelette de `liste.html`. Testé : clic sur un label → focus sur le champ ; champ vide et e-mail sans « @ » bloqués par la validation native. 0 erreur au validateur. |
 | 21:35 | 3 | Ajouté Bootstrap 5.3.3 (CSS avant `style.css`, bundle JS avant `</body>`) dans `liste.html` et `formulaire.html`. Navbar `navbar-expand-lg navbar-dark bg-dark` avec marque, liens, bouton de repli et lien courant `active` + `aria-current="page"`. Contenu dans `container my-4`. Tableau `table table-striped table-hover`, états en `badge bg-success / bg-warning / bg-danger`, bouton « Voir » `btn btn-outline-primary btn-sm`. Formulaire en `form-label` / `form-control` / `form-select`, dates dans `row` + `col-md-6`, bouton `btn btn-primary`. Pied de page `text-center text-muted border-top py-3 mt-5`. Aucun CSS personnalisé. | En testant en largeur mobile, le tableau de la page liste débordait d'environ 107 px sur la droite. | Placé le tableau dans un bloc `<div class="table-responsive">` de Bootstrap : le tableau défile horizontalement dans son cadre, la page ne déborde plus. |
-| | 4 | | | |
+| 22:05 | 4 | Tests de `liste.html` et `formulaire.html` en mode appareil (F12) à 360, 768 et 1280 px. 6 captures rangées dans `journal/seance-01/captures/`. Vérifié le seuil de repli de la navigation en élargissant la fenêtre. | Le tableau de la page liste débordait sur mobile (voir partie 3). | Déjà corrigé avec `table-responsive` ; rendu correct aux trois largeurs : menu replié à 360 et 768 px, dates côte à côte à 768 et 1280 px. |
 | | 5 | | | |
 | | 6 | | | |
 
@@ -52,7 +52,7 @@ Une ligne par étape, remplie pendant le travail.
 
 **Partie 4 : à quelle largeur la navigation se replie-t-elle ? Quelle classe commande ce seuil ?**
 
-> Réponse :
+> Réponse : la navigation se replie en dessous de 992 px (en dessous de 992 px, on voit le bouton menu ; à partir de 992 px, les liens s'affichent en ligne). C'est la classe `navbar-expand-lg` qui fixe ce seuil : `lg` correspond au palier de 992 px de Bootstrap.
 
 ---
 
