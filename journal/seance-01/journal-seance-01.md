@@ -36,8 +36,8 @@ Une ligne par étape, remplie pendant le travail.
 | 21:20 | 2 | Créé `formulaire.html` avec le même squelette. Complété `name="emprunteur"`, `type="email"`, `type="date"`, `type="submit"`. Ajouté les équipements dans le `select` (avec `required` et une option vide par défaut). | J'avais collé le formulaire sans le squelette de page et oublié d'enregistrer. | Repris le squelette de `liste.html`. Testé : clic sur un label → focus sur le champ ; champ vide et e-mail sans « @ » bloqués par la validation native. 0 erreur au validateur. |
 | 21:35 | 3 | Ajouté Bootstrap 5.3.3 (CSS avant `style.css`, bundle JS avant `</body>`) dans `liste.html` et `formulaire.html`. Navbar `navbar-expand-lg navbar-dark bg-dark` avec marque, liens, bouton de repli et lien courant `active` + `aria-current="page"`. Contenu dans `container my-4`. Tableau `table table-striped table-hover`, états en `badge bg-success / bg-warning / bg-danger`, bouton « Voir » `btn btn-outline-primary btn-sm`. Formulaire en `form-label` / `form-control` / `form-select`, dates dans `row` + `col-md-6`, bouton `btn btn-primary`. Pied de page `text-center text-muted border-top py-3 mt-5`. Aucun CSS personnalisé. | En testant en largeur mobile, le tableau de la page liste débordait d'environ 107 px sur la droite. | Placé le tableau dans un bloc `<div class="table-responsive">` de Bootstrap : le tableau défile horizontalement dans son cadre, la page ne déborde plus. |
 | 22:05 | 4 | Tests de `liste.html` et `formulaire.html` en mode appareil (F12) à 360, 768 et 1280 px. 6 captures rangées dans `journal/seance-01/captures/`. Vérifié le seuil de repli de la navigation en élargissant la fenêtre. | Le tableau de la page liste débordait sur mobile (voir partie 3). | Déjà corrigé avec `table-responsive` ; rendu correct aux trois largeurs : menu replié à 360 et 768 px, dates côte à côte à 768 et 1280 px. |
-| | 5 | | | |
-| | 6 | | | |
+| 22:13 | 5 | Créé `detail.html` avec le même squelette (Bootstrap, navbar, pied de page). Lien « ← Retour à la liste », fiche de l'équipement en `card` (titre VP-001 · Vidéoprojecteur et badge `bg-success` alignés avec `d-flex justify-content-between align-items-center`), salle et année d'achat, bouton « Emprunter » `btn btn-primary` vers `formulaire.html`, historique en `list-group`. Lien « Voir » de la liste relié à cette page. | — | — |
+| 22:26 | 6 | Défi B (charte ITU) : redéfinition des couleurs dans `style.css`, sans modifier les pages HTML. | Changer `--bs-primary` ne suffisait pas : les pastilles restaient vertes d'origine, les boutons et le halo de focus des champs gardaient le bleu Bootstrap. | Redéfini aussi les versions `-rgb`, les variables `--bs-btn-*` de `.btn-primary` et `.btn-outline-primary`, et le focus de `.form-control` / `.form-select`. |
 
 ### Questions posées par le TP
 
@@ -95,8 +95,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ## 5. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
+- **Défi choisi** (A, B, C ou D) : B, charte ITU (bleu `#222E76`, vert `#76B729`)
 - **Démarche suivie** :
+  1. Dans `style.css`, chargé **après** `bootstrap.min.css` (donc prioritaire), j'ai redéfini dans `:root` les variables `--bs-primary` et `--bs-success`, ainsi que leur version `-rgb` (`34, 46, 118` et `118, 183, 41`). Bootstrap utilise la version `-rgb` dans des classes comme `bg-success` (pour gérer la transparence) : sans elle, les pastilles restaient vertes d'origine.
+  2. J'ai aussi changé `--bs-link-color` pour que le lien « ← Retour à la liste » soit bleu ITU.
+  3. Constat : changer `--bs-primary` ne suffit pas pour les boutons. Dans le fichier compilé de Bootstrap, `.btn-primary` et `.btn-outline-primary` ont leurs propres variables (`--bs-btn-bg`, `--bs-btn-border-color`, `--bs-btn-hover-bg`…) avec le bleu d'origine écrit en dur. Je les ai redéfinies dans ces deux classes, avec un bleu un peu plus foncé au survol (`#1D2764`).
+  4. Même problème pour le halo autour des champs du formulaire quand on clique dedans (`:focus`) : je l'ai redéfini sur `.form-control:focus` et `.form-select:focus`.
+  5. Aucune page HTML n'a été modifiée : tout le changement tient dans `style.css`.
 - **Résultat** (captures dans journal/seance-01/captures/) :
 - **Limites constatées** :
 
