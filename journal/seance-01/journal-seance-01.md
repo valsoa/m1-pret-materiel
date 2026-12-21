@@ -33,7 +33,7 @@ Une ligne par étape, remplie pendant le travail.
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 21:00 | 1 | Complété les trous de `liste.html` (`lang="fr"`, `charset="UTF-8"`, `header`, `nav`, `main`, `footer`). Ajouté 3 équipements (états Disponible, En panne, Prêté). Page ouverte dans le navigateur et passée au validateur : 0 erreur. | Les liens « Voir » pointaient vers `details.html` (fichier inexistant) ; un état était écrit « En prêt » au lieu de « Prêté », et il manquait un état « En panne ». | Liens corrigés en `detail.html`, états alignés sur la consigne (Prêté, En panne). |
-| | 2 | | | |
+| 21:20 | 2 | Créé `formulaire.html` avec le même squelette que `liste.html` (en-tête, navigation, pied de page), formulaire placé dans `main`. Complété `name="emprunteur"`, `type="email"`, `type="date"`, `type="submit"`. Ajouté mes 4 équipements dans le `select`, avec `required` et une première option vide « -- Choisir un équipement -- ». Tests : champ vide → « Veuillez remplir ce champ » ; e-mail `abc` → « Veuillez inclure « @ » dans l'adresse e-mail » ; clic sur le label « E-mail » → le curseur va dans le champ. Validateur : 0 erreur. | J'avais d'abord collé le formulaire seul, sans le squelette de page, et oublié d'enregistrer le fichier. | Repris le squelette de `liste.html` et enregistré avant de tester. |
 | | 3 | | | |
 | | 4 | | | |
 | | 5 | | | |
