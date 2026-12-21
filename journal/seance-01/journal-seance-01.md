@@ -5,7 +5,7 @@
 | **Numéro ETU** | ETU002420 |
 | **Nom et prénom** | FANOMEZANTSOA Manoaniaina Valisoa |
 | **Date** | 21-12-2026 |
-| **Durée réelle** | début 21:00 (fin à compléter) |
+| **Durée réelle** | 1 h 56 (de 21:00 à 22:56) |
 | **Dépôt public** | https://github.com/valsoa/m1-pret-materiel |
 | **Chemin de ce journal** | journal/seance-01/journal-seance-01.md |
 | **Dernier commit** | |
@@ -62,23 +62,33 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 1
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** (durée, résultat) :
-- **Prompt envoyé** :
-- **Réponse retenue** (résumé) :
-- **Réponse rejetée ou modifiée**, avec la raison :
-- **Vérification effectuée** (documentation, test dans le navigateur, validateur) :
-- **Apprentissage** (une phrase, avec vos mots) :
+- **Partie / niveau** : Partie 1, niveau 1
+- **Essai seul avant le prompt** (durée, résultat) : environ 15 min. Trous du squelette remplis et 4 équipements ajoutés, sans être sûr que tout respectait la consigne.
+- **Prompt envoyé** : « Relis mon fichier `liste.html` et dis-moi s'il respecte la consigne de la partie 1. »
+- **Réponse retenue** (résumé) : la structure était correcte, mais les liens « Voir » pointaient vers `details.html` au lieu de `detail.html`, l'état « En prêt » devait s'appeler « Prêté », et il manquait un équipement « En panne ».
+- **Réponse rejetée ou modifiée**, avec la raison : la remarque sur l'indentation du `tbody` n'a pas été appliquée, elle ne change rien au rendu ni à la validation.
+- **Vérification effectuée** (documentation, test dans le navigateur, validateur) : relecture de la consigne, clic sur les liens dans le navigateur, validateur : 0 erreur.
+- **Apprentissage** (une phrase, avec vos mots) : un lien vers un fichier mal nommé ne provoque pas d'erreur au validateur, il faut cliquer dessus pour s'en rendre compte.
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** :
-- **Prompt envoyé** :
-- **Réponse retenue** :
-- **Réponse rejetée ou modifiée** :
-- **Vérification effectuée** :
-- **Apprentissage** :
+- **Partie / niveau** : Partie 2, niveau 1
+- **Essai seul avant le prompt** : environ 5 min. Formulaire collé dans `formulaire.html`, sans le squelette de page, et fichier pas enregistré.
+- **Prompt envoyé** : « Vérifie mon fichier `formulaire.html`. »
+- **Réponse retenue** : il manquait le squelette (`head`, `header`, `nav`, `main`, `footer`) ; des indices pour trouver chaque trou sans donner la réponse.
+- **Réponse rejetée ou modifiée** : aucune. J'ai complété les trous moi-même et ajouté de ma propre initiative `required` et une option vide dans le `select`.
+- **Vérification effectuée** : tests dans le navigateur (champ vide, e-mail `abc`, clic sur un label) et validateur : 0 erreur.
+- **Apprentissage** : avec `required` et `type="email"`, le navigateur vérifie le formulaire tout seul, sans JavaScript.
+
+### Échange n° 3
+
+- **Partie / niveau** : Partie 3, niveau 2
+- **Essai seul avant le prompt** : environ 20 min. Bootstrap ajouté et appliqué aux deux pages à l'aide de la documentation.
+- **Prompt envoyé** : « Quelles sont les classes Bootstrap essentielles à utiliser ? Est-ce que mon travail suit les consignes ? »
+- **Réponse retenue** : une liste des classes par élément (navbar, conteneur, tableau, badges, boutons, formulaire, pied de page) et une vérification point par point du cahier des charges : tout était conforme, sans CSS personnalisé.
+- **Réponse rejetée ou modifiée** : les améliorations facultatives proposées (`h1` au lieu de `h2`, `text-body-secondary` au lieu de `text-muted`, `text-bg-warning`) n'ont pas été appliquées, le code fonctionnait et respectait déjà la consigne.
+- **Vérification effectuée** : comparaison avec le cahier des charges du TP et tests dans le navigateur.
+- **Apprentissage** : chaque élément du cahier des charges correspond à un composant précis de la documentation Bootstrap.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -120,43 +130,63 @@ Pour le défi C (Tailwind), complétez la comparaison :
 
 **1. Quatre balises sémantiques de structure et leur rôle**
 
+- `<header>` : en-tête de la page ou d'une section (logo, titre, introduction).
+- `<nav>` : bloc de liens de navigation principaux.
+- `<main>` : contenu principal, unique dans la page.
+- `<footer>` : pied de page (contact, mentions légales, copyright).
+
 **2. Pourquoi associer label et champ avec for et id ?**
+
+Associer un `<label>` à un champ avec `for` et `id` permet de relier le texte explicatif au champ de formulaire correspondant. Lorsqu'on clique sur « Adresse e-mail », le curseur se place automatiquement dans le champ.
 
 **3. Effet de col-md-6 à 500 px, puis à 900 px**
 
+Le point de rupture `md` commence à 768 px.
+
+- À 500 px : la règle ne s'applique pas. La colonne prend 100 % de la largeur et les colonnes s'empilent.
+- À 900 px : la colonne occupe 6 parts sur 12, soit 50 % de la ligne. Deux colonnes tiennent donc côte à côte.
+
 **4. Différence entre container et container-fluid**
+
+- `container` : contenu centré, avec une largeur maximale qui change à chaque point de rupture.
+- `container-fluid` : 100 % de la largeur disponible, quelle que soit la taille de l'écran.
 
 **5. Priorité entre style.css et Bootstrap pour une même propriété**
 
+`style.css` l'emporte, à condition que les deux règles aient la même spécificité.
+
 **6. Intérêt et coût d'un framework CSS**
+
+- **Intérêt** : développement rapide, grille responsive et composants prêts à l'emploi, cohérence visuelle, bonne compatibilité entre navigateurs.
+- **Coût** : fichiers plus lourds avec du CSS souvent inutilisé, classes à apprendre, HTML chargé, sites qui se ressemblent, personnalisation parfois pénible et dépendance à l'outil.
 
 ---
 
 ## 7. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
-- **Question à poser en début de séance 2** :
+- **Une notion maintenant claire** : je comprends maintenant comment associer un label à un champ de formulaire avec les attributs `for` et `id`.
+- **Une notion encore floue** : les classes utilitaires d'espacement de Bootstrap (`mb-3`, `my-4`, `py-3`, `mt-5`) : je les utilise, mais je ne sais pas encore choisir la bonne valeur sans tester. Le rôle exact de `row` autour des colonnes reste aussi à approfondir.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : `seance-01/formulaire.html`, ligne 84, `<div class="col-md-6 mb-3">` : je sais que `col-md-6` met les deux dates côte à côte à partir de 768 px, mais je ne saurais pas expliquer précisément ce que fait `mb-3` ni pourquoi il faut un `row` autour.
+- **Part du travail assistée par l'IA** (estimation en %) : environ 45 %. L'IA m'a aidé à compléter et corriger le code, à comprendre les classes Bootstrap et à résoudre les difficultés rencontrées. J'ai également relu les propositions, posé des questions et essayé de comprendre les corrections.
+- **Question à poser en début de séance 2** : comment connecter un formulaire HTML à PHP pour récupérer et traiter les informations saisies par un utilisateur ?
 
 ### Niveau perçu après la séance
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Structure d'une page HTML | ☐ | ☐ | ☐ | ☐ |
-| Formulaire HTML | ☐ | ☐ | ☐ | ☐ |
-| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☐ | ☐ |
-| Grille Bootstrap | ☐ | ☐ | ☐ | ☐ |
-| Tests responsive | ☐ | ☐ | ☐ | ☐ |
+| Structure d'une page HTML | ☐ | ☐ | ☑ | ☐ |
+| Formulaire HTML | ☐ | ☐ | ☑ | ☐ |
+| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☑ | ☐ |
+| Grille Bootstrap | ☐ | ☐ | ☑ | ☐ |
+| Tests responsive | ☐ | ☐ | ☑ | ☐ |
 
 ---
 
 ## 8. Liste de contrôle avant rendu
 
-- [ ] Pages validées sans erreur
-- [ ] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans journal/seance-01/ du dépôt public
-- [ ] Captures à 360, 768 et 1280 px dans journal/seance-01/captures/
-- [ ] Sources placées dans seance-01/, commits poussés
+- [x] Pages validées sans erreur
+- [x] Numéro ETU renseigné en tête de journal
+- [x] Journal placé dans journal/seance-01/ du dépôt public
+- [x] Captures à 360, 768 et 1280 px dans journal/seance-01/captures/
+- [x] Sources placées dans seance-01/, commits poussés
 - [ ] Tag seance-01 créé et poussé
