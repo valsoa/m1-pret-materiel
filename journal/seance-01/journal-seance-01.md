@@ -8,7 +8,7 @@
 | **Durée réelle** | 1 h 56 (de 21:00 à 22:56) |
 | **Dépôt public** | https://github.com/valsoa/m1-pret-materiel |
 | **Chemin de ce journal** | journal/seance-01/journal-seance-01.md |
-| **Dernier commit** | |
+| **Dernier commit** | f2eab24 |
 
 ---
 
@@ -189,4 +189,4 @@ Le point de rupture `md` commence à 768 px.
 - [x] Journal placé dans journal/seance-01/ du dépôt public
 - [x] Captures à 360, 768 et 1280 px dans journal/seance-01/captures/
 - [x] Sources placées dans seance-01/, commits poussés
-- [ ] Tag seance-01 créé et poussé
+- [x] Tag seance-01 créé et poussé
