@@ -48,7 +48,7 @@ Une ligne par étape, remplie pendant le travail.
 
 **Partie 2 : quelle différence entre id et name ? Laquelle servira à PHP ?**
 
-> Réponse :
+> Réponse : les attributs `id` et `name` permettent tous les deux d'identifier un élément HTML, mais ils n'ont pas le même rôle. `id` est un identifiant unique qui permet de reconnaître un élément HTML dans une page. `name` permet de donner un nom à une donnée pour qu'elle puisse être envoyée au serveur lors de la soumission d'un formulaire. C'est `name` qui servira à PHP : il est notamment utilisé pour récupérer les informations saisies.
 
 **Partie 4 : à quelle largeur la navigation se replie-t-elle ? Quelle classe commande ce seuil ?**
 
