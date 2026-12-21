@@ -5,7 +5,7 @@
 | **Numéro ETU** | ETU002420 |
 | **Nom et prénom** | FANOMEZANTSOA Manoaniaina Valisoa |
 | **Date** | 21-12-2026 |
-| **Durée réelle** | |
+| **Durée réelle** | début 21:00 (fin à compléter) |
 | **Dépôt public** | https://github.com/valsoa/m1-pret-materiel |
 | **Chemin de ce journal** | journal/seance-01/journal-seance-01.md |
 | **Dernier commit** | |
@@ -18,11 +18,11 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Structure d'une page HTML | ☐ | ☐ | ☐ | ☐ |
-| Formulaire HTML | ☐ | ☐ | ☐ | ☐ |
-| CSS (sélecteurs, boîte, priorité) | ☐ | ☐ | ☐ | ☐ |
-| Grille Bootstrap | ☐ | ☐ | ☐ | ☐ |
-| Tests responsive | ☐ | ☐ | ☐ | ☐ |
+| Structure d'une page HTML | ☐ | ☐ | ☑ | ☐ |
+| Formulaire HTML | ☐ | ☑ | ☐ | ☐ |
+| CSS (sélecteurs, boîte, priorité) | ☐ | ☑ | ☐ | ☐ |
+| Grille Bootstrap | ☐ | ☑ | ☐ | ☐ |
+| Tests responsive | ☑ | ☐ | ☐ | ☐ |
 
 ---
 
@@ -32,7 +32,7 @@ Une ligne par étape, remplie pendant le travail.
 
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
-| | 1 | | | |
+| 21:00 | 1 | Complété les trous de `liste.html` (`lang="fr"`, `charset="UTF-8"`, `header`, `nav`, `main`, `footer`). Ajouté 3 équipements (états Disponible, En panne, Prêté). Page ouverte dans le navigateur et passée au validateur : 0 erreur. | Les liens « Voir » pointaient vers `details.html` (fichier inexistant) ; un état était écrit « En prêt » au lieu de « Prêté », et il manquait un état « En panne ». | Liens corrigés en `detail.html`, états alignés sur la consigne (Prêté, En panne). |
 | | 2 | | | |
 | | 3 | | | |
 | | 4 | | | |
@@ -43,7 +43,8 @@ Une ligne par étape, remplie pendant le travail.
 
 **Partie 1 : à quoi sert meta viewport ? Pourquoi séparer thead et tbody ?**
 
-> Réponse :
+> Réponse : la balise `meta viewport` permet d'adapter l'affichage d'une page web à la taille de l'écran de l'appareil utilisé.
+> Les balises `thead` et `tbody` permettent d'organiser un tableau HTML en séparant son en-tête de son contenu.
 
 **Partie 2 : quelle différence entre id et name ? Laquelle servira à PHP ?**
 
@@ -87,7 +88,7 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 | Symptôme ou message | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
+| Liens « Voir » vers une page introuvable | Faute de frappe : `details.html` au lieu de `detail.html` | Correction des 4 liens | Vérifier le nom exact des fichiers avant d'écrire un lien |
 
 ---
 
