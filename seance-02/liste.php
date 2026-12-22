@@ -1,3 +1,16 @@
+<?php
+require __DIR__ . '/inc/db.php';
+
+$pdo = connecter();
+$equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+
+// Couleur de la pastille  
+$couleurs = [
+    'Disponible' => 'bg-success',
+    'Prêté'      => 'bg-warning text-dark',
+    'En panne'   => 'bg-danger',
+];
+?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -72,43 +85,19 @@
       </thead>
 
       <tbody>
-
-        <tr>
-          <td>VP-001</td>
-          <td>Vidéoprojecteur</td>
-          <td><span class="badge bg-success">Disponible</span></td>
-          <td>
-            <a href="detail.php" class="btn btn-outline-primary btn-sm">Voir</a>
-          </td>
-        </tr>
-
-        <tr>
-          <td>PC-002</td>
-          <td>Ordinateur portable</td>
-          <td><span class="badge bg-danger">En panne</span></td>
-          <td>
-            <a href="detail.php" class="btn btn-outline-primary btn-sm">Voir</a>
-          </td>
-        </tr>
-
-        <tr>
-          <td>IM-003</td>
-          <td>Imprimante</td>
-          <td><span class="badge bg-warning text-dark">Prêté</span></td>
-          <td>
-            <a href="detail.php" class="btn btn-outline-primary btn-sm">Voir</a>
-          </td>
-        </tr>
-
-        <tr>
-          <td>PR-004</td>
-          <td>Projecteur portable</td>
-          <td><span class="badge bg-success">Disponible</span></td>
-          <td>
-            <a href="detail.php" class="btn btn-outline-primary btn-sm">Voir</a>
-          </td>
-        </tr>
-
+        <?php if (empty($equipements)): ?>
+          <tr>
+            <td colspan="4" class="text-center text-muted">Aucun équipement</td>
+          </tr>
+        <?php endif; ?>
+        <?php foreach ($equipements as $eq): ?>
+          <tr>
+            <td><?= e($eq['reference']) ?></td>
+            <td><?= e($eq['designation']) ?></td>
+            <td><span class="badge <?= $couleurs[$eq['etat']] ?? 'bg-secondary' ?>"><?= e($eq['etat']) ?></span></td>
+            <td><a class="btn btn-sm btn-outline-primary" href="detail.php?id=<?= (int) $eq['id'] ?>">Voir</a></td>
+          </tr>
+        <?php endforeach; ?>
       </tbody>
 
     </table>
