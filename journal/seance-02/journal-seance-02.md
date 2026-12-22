@@ -35,7 +35,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 13:50 | 2 | Remplacé le tableau statique de `liste.php` par un tableau alimenté par la base (`query`, `fetchAll`, `foreach`, `e()`). Les 4 équipements de la base s'affichent, triés par référence. | Comprendre pourquoi on met `(int)` devant `$eq['id']`. | `(int)` convertit la valeur de `id` en entier : le lien vers `detail.php` contient donc toujours un nombre. |
 | 14:10 | 3 | J'ai commencé par étudier le cahier des charges de `formulaire.php`. J'ai écrit le traitement PHP à partir de ce cahier des charges, avec l'aide de l'IA pour la syntaxe. J'ai ensuite relu le code et effectué les 6 tests dans le navigateur. Tous les résultats étaient conformes. | Comprendre pourquoi il faut vérifier les données côté serveur alors que le formulaire a déjà `required`. | Question posée à l'IA (échange n° 3) et comparaison avec mes tests : `required` est vérifié par le navigateur et peut être contourné. Le serveur, lui, refuse l'équipement modifié dans les outils de développement. |
 | 15:30 | 4 | Page `detail.php` écrite avec l'aide de l'IA (échange n° 4), à partir de ma page HTML de la séance 1. Elle lit l'`id` dans l'URL, affiche la référence, la désignation et l'état, puis l'historique des prêts du plus récent au plus ancien. Le bouton « Emprunter » s'affiche seulement si l'équipement est disponible et ouvre `formulaire.php?equipement=...`. La redirection de `formulaire.php` mène maintenant à la page de l'équipement, et non plus à `liste.php`. | Un `id` peut être absent, être du texte (`abc`) ou ne correspondre à aucun équipement (`999`). Dans tous ces cas, il faut un message d'erreur et le code 404. | `filter_input` avec `FILTER_VALIDATE_INT` vérifie que l'`id` est un entier positif. Si l'`id` est invalide ou si `fetch()` renvoie `false`, `http_response_code(404)` est appelé avant le HTML, car le code HTTP part avant le contenu de la page. |
-| | 5 | | | |
+| 15:45 | 5 | 45 lignes identiques comptées entre les trois pages. Avec l'IA (échange n° 5), création de `inc/header.php` (`<head>` et menu) et de `inc/footer.php` (pied de page et script Bootstrap). `liste.php`, `formulaire.php` et `detail.php` les appellent avec `require`. | Le titre et le lien actif du menu changent selon la page, alors que l'en-tête est maintenant le même fichier pour toutes. | Chaque page définit `$titre` et `$pageActive` avant le `require`. L'en-tête s'en sert pour le `<title>`, la classe `active` et `aria-current`. |
 | | 6 | | | |
 | | 7 | | | |
 
@@ -67,7 +67,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 **Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
 
-> Réponse : 45 lignes différentes (comptées par l'IA avec une commande) sont présentes à la fois dans `liste.php`, `formulaire.php` et `detail.php` (sans les lignes vides et sans tenir compte de l'indentation). Ce sont surtout le `<head>`, le menu, le pied de page et les liens vers Bootstrap.
+> Réponse : 45 lignes différentes (comptées par l'IA avec une commande) étaient présentes à la fois dans `liste.php`, `formulaire.php` et `detail.php` (sans les lignes vides et sans tenir compte de l'indentation). Ce sont surtout le `<head>`, le menu, le pied de page et les liens vers Bootstrap.
 >
 > Si le fichier est introuvable, `include` affiche un avertissement et la page continue. `require` provoque une erreur fatale et arrête le script. Pour `inc/db.php`, `require` est donc mieux adapté : sans la connexion, la page ne peut pas fonctionner.
 >
@@ -158,6 +158,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée** : J'ai vérifié le fonctionnement de la page détail, la validité des identifiants, l'affichage du bouton « Emprunter » selon l'état du matériel, la redirection après un prêt et la sécurité de l'affichage des données saisies.
 - **Apprentissage** (une phrase, avec vos mots) : J'ai compris comment utiliser PHP pour récupérer un identifiant depuis une URL, rechercher les informations correspondantes dans une base de données et les afficher dynamiquement, tout en vérifiant les données reçues et en sécurisant leur affichage.
 
+### Échange n° 5
+
+- **Partie / niveau** : Partie 5 (factorisation), niveau 2
+- **Essai seul avant le prompt** : J'ai comparé les trois pages PHP pour repérer les parties de code répétées, notamment le menu, l'en-tête et le pied de page. J'ai identifié les éléments communs et réfléchi à la manière de les regrouper dans des fichiers séparés.
+- **Prompt envoyé (résumé)** : J'ai fourni à Claude Code l'énoncé de la partie 5 pour lui demander de factoriser les éléments communs aux différentes pages.
+- **Réponse retenue** : L'IA a identifié les lignes communes, créé `inc/header.php` et `inc/footer.php`, remplacé le code répété dans les trois pages et rédigé les textes de la partie 5 dans ce journal.
+- **Réponse rejetée ou modifiée, avec la raison** : Aucune modification n'a été rejetée. J'ai conservé la solution proposée.
+- **Vérification effectuée** : J'ai vérifié que le HTML généré avant et après la factorisation restait identique, à l'exception des espaces et des commentaires. J'ai également vérifié qu'un identifiant inexistant renvoyait toujours une erreur 404 et qu'un prêt valide redirigeait correctement vers la page de l'équipement.
+- **Apprentissage** (une phrase, avec vos mots) : J'ai compris que `require` permet de réutiliser un même morceau de code dans plusieurs pages PHP et d'éviter les répétitions, à condition de préparer les variables nécessaires avant son inclusion.
+
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
@@ -221,9 +231,9 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 - **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
 - **Part du travail assistée par l'IA** (estimation en %) :
 - **Trois répétitions ou défauts repérés dans mon code actuel** (pour la séance 3) :
-  1. Le `<head>`, le menu et le pied de page sont recopiés dans `liste.php`, `formulaire.php` et `detail.php` : pour changer un lien du menu, il faut modifier les trois fichiers.
-  2. Le tableau `$couleurs` (couleur de chaque état) est écrit deux fois, dans `liste.php` et dans `detail.php`.
-  3. `formulaire.php` mélange tout dans un seul fichier : validation, requêtes SQL, transaction et HTML (plus de 230 lignes).
+  1. Le tableau `$couleurs` (couleur de chaque état) est écrit deux fois, dans `liste.php` et dans `detail.php`.
+  2. `formulaire.php` mélange tout dans un seul fichier : validation, requêtes SQL, transaction et HTML.
+  3. Les requêtes SQL sont écrites directement dans les pages : si une colonne change de nom, il faut chercher dans plusieurs fichiers.
 - **Question à poser en début de séance 3** : comment séparer les requêtes SQL, la validation et l'affichage pour ne plus tout avoir dans la même page ?
 
 ### Niveau perçu après la séance
