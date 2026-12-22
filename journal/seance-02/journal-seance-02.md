@@ -32,8 +32,8 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | Heure | Partie | Actions réalisées | Difficulté rencontrée | Solution trouvée |
 |---|---|---|---|---|
 | 13:06 | 1 | Complété les trous de `inc/db.php` (`sqlite`, `ERRMODE_EXCEPTION`, `FETCH_ASSOC`) et de `init.php` (`exec`, `fetchColumn`), et rempli `schema.sql`. Lancé `php init.php` deux fois : 4 équipements à chaque fois. Vérifié que `data/pret.sqlite` existe et qu'il est ignoré par Git. Fait des recherches pour répondre aux questions de la partie 1. | Je ne comprenais pas pourquoi le second lancement de `php init.php` affichait toujours 4 équipements. | Recherche avec l'aide de l'IA et relecture de `schema.sql` : les tables sont supprimées avec `DROP TABLE IF EXISTS`, puis recréées et remplies à nouveau. |
-|13h50 | 2 | Remplacé le tableau statique de `liste.php` par un tableau alimenté par la base (`query`, `fetchAll`, `foreach`, `e()`)> . Les 4 équipements de la base s'affichent, triés par référence. | Comprendre pourquoi on met `(int)` devant `$eq['id']`. | `(int)` convertit la valeur de `id` en entier : le lien vers `detail.php` contient donc toujours un nombre. |
-| | 3 | | | |
+| 13:50 | 2 | Remplacé le tableau statique de `liste.php` par un tableau alimenté par la base (`query`, `fetchAll`, `foreach`, `e()`). Les 4 équipements de la base s'affichent, triés par référence. | Comprendre pourquoi on met `(int)` devant `$eq['id']`. | `(int)` convertit la valeur de `id` en entier : le lien vers `detail.php` contient donc toujours un nombre. |
+| 14:10 | 3 | J'ai commencé par étudier le cahier des charges de `formulaire.php`. J'ai écrit le traitement PHP à partir de ce cahier des charges, avec l'aide de l'IA pour la syntaxe. J'ai ensuite relu le code et effectué les 6 tests dans le navigateur. Tous les résultats étaient conformes. | Comprendre pourquoi il faut vérifier les données côté serveur alors que le formulaire a déjà `required`. | Question posée à l'IA (échange n° 3) et comparaison avec mes tests : `required` est vérifié par le navigateur et peut être contourné. Le serveur, lui, refuse l'équipement modifié dans les outils de développement. |
 | | 4 | | | |
 | | 5 | | | |
 | | 6 | | | |
@@ -60,7 +60,10 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 **Partie 3 : que se passe-t-il à l'actualisation (F5) après un enregistrement ? Le résultat serait-il le même sans redirection ?**
 
-> Réponse :
+> Réponse : Non, le résultat ne serait pas le même.
+>
+> - **Avec redirection** : après l'envoi, le navigateur va sur `liste.php` avec une requête GET. F5 recharge seulement la liste, aucun nouveau prêt n'est enregistré.
+> - **Sans redirection** : le navigateur reste sur la réponse du POST. F5 propose de renvoyer le formulaire, donc de refaire l'enregistrement. Dans mon application, le second envoi serait quand même refusé, car l'équipement est déjà passé à « Prêté ».
 
 **Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
 
@@ -76,12 +79,12 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 | Test | Résultat observé | Conforme au cahier des charges ? |
 |---|---|---|
-| Formulaire vide | | |
-| E-mail invalide | | |
-| Retour antérieur à la sortie | | |
-| Prêt valide : prêt enregistré, état de l'équipement modifié | | |
-| Actualisation (F5) après enregistrement | | |
-| Équipement déjà prêté, valeur du champ modifiée dans les outils de développement | | |
+| Formulaire vide | L'envoi du formulaire affiche 5 messages d'erreur : nom obligatoire, e-mail non valide, date de sortie obligatoire, date de retour prévue obligatoire et « Choisissez un équipement disponible. ». Aucun prêt n'est enregistré. | Oui |
+| E-mail invalide | En saisissant « pasunemail », le message « L'adresse e-mail n'est pas valide. » s'affiche. Le formulaire est envoyé, mais le serveur le refuse : aucun prêt n'est ajouté. | Oui |
+| Retour antérieur à la sortie | En mettant une date de retour antérieure à la date de sortie, le message « Le retour prévu ne peut pas être antérieur à la sortie. » s'affiche. Aucun prêt n'est enregistré. | Oui |
+| Prêt valide : prêt enregistré, état de l'équipement modifié | En remplissant correctement le formulaire avec l'équipement VP-001, le prêt est enregistré. Je suis redirigée vers `liste.php` et l'état du vidéoprojecteur passe de « Disponible » à « Prêté ». Le nombre de prêts passe de 3 à 4. | Oui |
+| Actualisation (F5) après enregistrement | Après avoir actualisé la page `liste.php`, aucun message ne s'affiche et aucun nouveau prêt n'est créé. Le nombre de prêts reste à 4. | Oui |
+| Équipement déjà prêté, valeur du champ modifiée dans les outils de développement | En remplaçant l'identifiant de l'équipement RP-003 par celui de PC-014 (`equipement=2`) dans les outils de développement, le serveur refuse l'enregistrement et affiche « Choisissez un équipement disponible. ». Aucun nouveau prêt n'est ajouté. | Oui |
 
 ---
 
@@ -121,13 +124,23 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** :
-- **Essai seul avant le prompt** :
-- **Prompt envoyé** :
-- **Réponse retenue** :
-- **Réponse rejetée ou modifiée** :
-- **Vérification effectuée** :
-- **Apprentissage** :
+- **Partie / niveau** : Partie 3 (formulaire), exercice de débogage
+- **Essai seul avant le prompt** : aucun. J'ai demandé directement à l'IA d'expliquer puis de corriger les fautes.
+- **Prompt envoyé** : j'ai demandé à l'IA (Claude Code) d'ajouter volontairement quelques fautes dans `formulaire.php` pour mieux apprendre, puis « c'est quoi l'erreur ? », puis de les corriger et de les noter dans ce journal.
+- **Réponse retenue** : l'IA a ajouté 5 fautes : mauvais attribut `name`, comparaison de dates inversée, `commit()` manquant, valeurs de l'`INSERT` dans le mauvais ordre, `e()` manquant. Elle a expliqué la première, puis corrigé les 5. Le détail est dans la section 6.
+- **Réponse rejetée ou modifiée** : aucune. J'ai gardé les corrections proposées.
+- **Vérification effectuée** : tests exécutés par l'IA sur une copie du projet après correction. Un retour antérieur à la sortie est refusé ; un prêt valide est enregistré avec les bonnes dates, l'équipement passe à « Prêté » et la page redirige vers `liste.php` ; la balise `<script>` saisie comme nom est échappée. Je n'ai pas encore refait ces tests moi-même dans le navigateur.
+- **Apprentissage** : une page peut contenir une erreur sans afficher de message. Il faut donc tester le formulaire et vérifier ce qui est vraiment enregistré dans la base.
+
+### Échange n° 3
+
+- **Partie / niveau** : Partie 3 (validation du formulaire)
+- **Essai seul avant le prompt** (durée, résultat) : durée non notée. J'avais déjà testé le formulaire (section 3) : en modifiant la valeur de l'équipement dans les outils de développement, j'ai vu que le serveur refusait l'enregistrement. Je savais aussi depuis la séance 1 que `required` est vérifié par le navigateur, mais je n'avais pas encore rédigé d'explication complète.
+- **Prompt envoyé** : « Pourquoi faut-il vérifier les données côté serveur même si le formulaire possède des attributs HTML comme `required` ? »
+- **Réponse retenue** (résumé) : `required` et `type="email"` sont vérifiés par le navigateur, donc côté utilisateur. On peut les contourner : supprimer l'attribut dans les outils de développement, ou envoyer une requête POST sans passer par le formulaire (avec `curl` par exemple). Ils servent à aider l'utilisateur, pas à protéger l'application. Seul le serveur peut garantir que les données sont correctes avant l'enregistrement. Il vérifie aussi ce que `required` ne peut pas vérifier : une date de retour qui n'est pas antérieure à la sortie, un équipement encore disponible dans la base.
+- **Réponse rejetée ou modifiée**, avec la raison : aucune. J'ai gardé la réponse proposée.
+- **Vérification effectuée** : comparaison avec les tests de la section 3. En modifiant la valeur du champ `equipement` dans les outils de développement, le serveur refuse l'enregistrement et affiche « Choisissez un équipement disponible. ». Dans `formulaire.php`, chaque champ obligatoire est bien contrôlé en PHP avant l'`INSERT`.
+- **Apprentissage** (une phrase, avec vos mots) : `required` aide l'utilisateur à bien remplir le formulaire, mais on peut le contourner ; c'est la vérification en PHP qui protège les données.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -139,8 +152,12 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 | Message d'erreur exact | Cause trouvée | Correction | Comment l'éviter |
 |---|---|---|---|
-| | | | |
-| | | | |
+| *Les 5 erreurs ci-dessous ont été ajoutées volontairement par l'IA, puis corrigées par elle (échange n° 2). Lignes de la version avec erreurs.* | | | |
+| « L'adresse e-mail n'est pas valide. » alors que l'e-mail est correct (`formulaire.php`, ligne 188) | Le champ avait `name="mail"`, mais PHP lit `$_POST['email']` : la valeur reçue était vide. | `name="email"` | Vérifier que chaque `name` correspond à la clé lue dans `$_POST`. |
+| « Le retour prévu ne peut pas être antérieur à la sortie. » alors que les dates sont correctes (`formulaire.php`, ligne 55) | Comparaison inversée : `date_retour > date_sortie`. | `date_retour < date_sortie` | Tester un cas valide et un cas invalide. |
+| Aucun message : redirection vers `liste.php`, mais prêt non enregistré (`formulaire.php`, après l'`INSERT`) | `$pdo->commit()` manquait : la transaction était annulée à la fin du script. | Ajout de `$pdo->commit();` avant la redirection | Associer à chaque `beginTransaction()` un `commit()` et un `rollBack()`. |
+| Aucun message : dates de sortie et de retour échangées dans la base (`formulaire.php`, lignes 87-88) | Les valeurs de `execute()` n'étaient pas dans l'ordre des colonnes de l'`INSERT`. | `date_sortie`, puis `date_retour` | Comparer l'ordre des `?` et des valeurs, ou utiliser des paramètres nommés. |
+| Aucun message : le nom `"><script>alert(1)</script>` était inséré sans échappement dans la page, faille XSS (`formulaire.php`, ligne 183) | La valeur était affichée sans `e()`. | `<?= e($valeurs['emprunteur']) ?>` | Échapper avec `e()` toute donnée affichée en HTML. |
 
 ---
 
