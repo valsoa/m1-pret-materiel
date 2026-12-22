@@ -8,7 +8,7 @@
 | **Durée réelle** | Environ 3 h |
 | **Dépôt public** | https://github.com/valsoa/m1-pret-materiel |
 | **Chemin de ce journal** | journal/seance-02/journal-seance-02.md |
-| **Dernier commit** | |
+| **Dernier commit** | `330c87c` |
 | **Système et version de PHP** | Linux, Ubuntu 24.04.4 LTS, PHP 8.4.28 |
 
 ---
@@ -326,7 +326,7 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 - [x] `php init.php` recrée la base sans erreur
 - [x] Numéro ETU renseigné en tête de journal
-- [ ] Journal placé dans journal/seance-02/ du dépôt public
+- [x] Journal placé dans journal/seance-02/ du dépôt public
 - [x] Captures dans journal/seance-02/captures/
-- [ ] Sources placées dans seance-02/, fichier `.sqlite` non versionné, commits poussés
-- [ ] Tag seance-02 créé et poussé
+- [x] Sources placées dans seance-02/, fichier `.sqlite` non versionné, commits poussés
+- [x] Tag seance-02 créé et poussé
