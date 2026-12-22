@@ -1,3 +1,43 @@
+<?php
+require __DIR__ . '/inc/db.php';
+
+// Affiche une date AAAA-MM-JJ au format JJ/MM/AAAA
+function dateFr(string $date): string
+{
+    return date('d/m/Y', strtotime($date));
+}
+
+// L'identifiant doit être un entier positif, sinon $id vaut false ou null
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+$equipement = false;
+$prets = [];
+
+if ($id) {
+    $pdo = connecter();
+
+    $requete = $pdo->prepare('SELECT * FROM equipements WHERE id = ?');
+    $requete->execute([$id]);
+    $equipement = $requete->fetch(); // false si l'équipement n'existe pas
+}
+
+if ($equipement) {
+    // Historique des prêts, le plus récent en premier
+    $requete = $pdo->prepare('SELECT * FROM prets WHERE equipement_id = ? ORDER BY date_sortie DESC, id DESC');
+    $requete->execute([$id]);
+    $prets = $requete->fetchAll();
+} else {
+    // À envoyer avant tout affichage HTML
+    http_response_code(404);
+}
+
+// Couleur de la pastille
+$couleurs = [
+    'Disponible' => 'bg-success',
+    'Prêté'      => 'bg-warning text-dark',
+    'En panne'   => 'bg-danger',
+];
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -54,39 +94,54 @@
       </a>
     </p>
 
-    <div class="card mb-4">
-      <div class="card-body">
+    <?php if (!$equipement): ?>
 
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-          <h1 class="h2 card-title mb-0">
-            VP-001 · Vidéoprojecteur
-          </h1>
-
-          <span class="badge bg-success">Disponible</span>
-        </div>
-
-        <p class="card-text text-muted mt-3">
-          Salle B12 · acheté en 2023
-        </p>
-
-        <a href="formulaire.php" class="btn btn-primary">
-          Emprunter
-        </a>
-
+      <h1 class="h2">Équipement introuvable</h1>
+      <div class="alert alert-danger" role="alert">
+        Cet équipement n'existe pas ou l'identifiant n'est pas valide.
       </div>
-    </div>
 
-    <h2 class="h3 mb-3">Historique des prêts</h2>
+    <?php else: ?>
 
-    <ul class="list-group">
-      <li class="list-group-item">
-        Rakoto · 12/11 → 14/11
-      </li>
+      <div class="card mb-4">
+        <div class="card-body">
 
-      <li class="list-group-item">
-        Rasoa · 03/11 → 05/11
-      </li>
-    </ul>
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h1 class="h2 card-title mb-0">
+              <?= e($equipement['reference']) ?> · <?= e($equipement['designation']) ?>
+            </h1>
+
+            <span class="badge <?= $couleurs[$equipement['etat']] ?? 'bg-secondary' ?>"><?= e($equipement['etat']) ?></span>
+          </div>
+
+          <?php if ($equipement['etat'] === 'Disponible'): ?>
+            <a href="formulaire.php?equipement=<?= (int) $equipement['id'] ?>" class="btn btn-primary mt-3">
+              Emprunter
+            </a>
+          <?php endif; ?>
+
+        </div>
+      </div>
+
+      <h2 class="h3 mb-3">Historique des prêts</h2>
+
+      <?php if (empty($prets)): ?>
+        <p class="text-muted">Aucun prêt enregistré pour cet équipement.</p>
+      <?php else: ?>
+        <ul class="list-group">
+          <?php foreach ($prets as $pret): ?>
+            <li class="list-group-item">
+              <?= e($pret['emprunteur']) ?> · sorti le <?= e(dateFr($pret['date_sortie'])) ?>,
+              retour prévu le <?= e(dateFr($pret['date_retour_prevue'])) ?>
+              <?php if ($pret['date_retour_effective'] !== null): ?>
+                · rendu le <?= e(dateFr($pret['date_retour_effective'])) ?>
+              <?php endif; ?>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+
+    <?php endif; ?>
 
   </main>
 

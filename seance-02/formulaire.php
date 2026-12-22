@@ -91,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo->commit();
 
                 // 4. Rediriger après un enregistrement réussi
-                header('Location: liste.php');
+                header('Location: detail.php?id=' . (int) $valeurs['equipement']);
                 exit;
             }
         } catch (PDOException $exception) {

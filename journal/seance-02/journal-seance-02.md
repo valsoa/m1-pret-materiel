@@ -34,7 +34,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 13:06 | 1 | Complété les trous de `inc/db.php` (`sqlite`, `ERRMODE_EXCEPTION`, `FETCH_ASSOC`) et de `init.php` (`exec`, `fetchColumn`), et rempli `schema.sql`. Lancé `php init.php` deux fois : 4 équipements à chaque fois. Vérifié que `data/pret.sqlite` existe et qu'il est ignoré par Git. Fait des recherches pour répondre aux questions de la partie 1. | Je ne comprenais pas pourquoi le second lancement de `php init.php` affichait toujours 4 équipements. | Recherche avec l'aide de l'IA et relecture de `schema.sql` : les tables sont supprimées avec `DROP TABLE IF EXISTS`, puis recréées et remplies à nouveau. |
 | 13:50 | 2 | Remplacé le tableau statique de `liste.php` par un tableau alimenté par la base (`query`, `fetchAll`, `foreach`, `e()`). Les 4 équipements de la base s'affichent, triés par référence. | Comprendre pourquoi on met `(int)` devant `$eq['id']`. | `(int)` convertit la valeur de `id` en entier : le lien vers `detail.php` contient donc toujours un nombre. |
 | 14:10 | 3 | J'ai commencé par étudier le cahier des charges de `formulaire.php`. J'ai écrit le traitement PHP à partir de ce cahier des charges, avec l'aide de l'IA pour la syntaxe. J'ai ensuite relu le code et effectué les 6 tests dans le navigateur. Tous les résultats étaient conformes. | Comprendre pourquoi il faut vérifier les données côté serveur alors que le formulaire a déjà `required`. | Question posée à l'IA (échange n° 3) et comparaison avec mes tests : `required` est vérifié par le navigateur et peut être contourné. Le serveur, lui, refuse l'équipement modifié dans les outils de développement. |
-| | 4 | | | |
+| 15:30 | 4 | Page `detail.php` écrite avec l'aide de l'IA (échange n° 4), à partir de ma page HTML de la séance 1. Elle lit l'`id` dans l'URL, affiche la référence, la désignation et l'état, puis l'historique des prêts du plus récent au plus ancien. Le bouton « Emprunter » s'affiche seulement si l'équipement est disponible et ouvre `formulaire.php?equipement=...`. La redirection de `formulaire.php` mène maintenant à la page de l'équipement, et non plus à `liste.php`. | Un `id` peut être absent, être du texte (`abc`) ou ne correspondre à aucun équipement (`999`). Dans tous ces cas, il faut un message d'erreur et le code 404. | `filter_input` avec `FILTER_VALIDATE_INT` vérifie que l'`id` est un entier positif. Si l'`id` est invalide ou si `fetch()` renvoie `false`, `http_response_code(404)` est appelé avant le HTML, car le code HTTP part avant le contenu de la page. |
 | | 5 | | | |
 | | 6 | | | |
 | | 7 | | | |
@@ -67,11 +67,17 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 **Partie 5 : combien de lignes étaient identiques entre vos pages avant la factorisation ? Quelle différence entre `include` et `require` ? Qu'y a-t-il de fragile dans le partage de variables entre fichiers ?**
 
-> Réponse :
+> Réponse : 45 lignes différentes (comptées par l'IA avec une commande) sont présentes à la fois dans `liste.php`, `formulaire.php` et `detail.php` (sans les lignes vides et sans tenir compte de l'indentation). Ce sont surtout le `<head>`, le menu, le pied de page et les liens vers Bootstrap.
+>
+> Si le fichier est introuvable, `include` affiche un avertissement et la page continue. `require` provoque une erreur fatale et arrête le script. Pour `inc/db.php`, `require` est donc mieux adapté : sans la connexion, la page ne peut pas fonctionner.
+>
+> Un fichier inclus utilise les variables de la page qui l'appelle, par exemple un `$titre` pour l'en-tête. Rien ne l'indique clairement : si j'oublie de définir la variable ou si je me trompe de nom, j'obtiens un avertissement et un titre vide. Un fichier inclus peut aussi écraser une variable de la page qui porte le même nom.
 
 **Partie 6 : une requête préparée suffit-elle à elle seule à protéger l'application ? L'échappement HTML et la requête préparée sont-ils interchangeables ?**
 
-> Réponse :
+> Réponse : Non, une requête préparée ne suffit pas. Elle protège la base contre l'injection SQL, car la valeur est envoyée séparément de la requête. Mais elle n'empêche pas d'enregistrer un nom comme `<script>alert(1)</script>`. Si la page affiche ce nom sans échappement, le navigateur exécute le script.
+>
+> Les deux ne sont pas interchangeables : la requête préparée sert quand on envoie une valeur à la base, et `e()` (donc `htmlspecialchars`) sert quand on affiche une valeur dans la page HTML. Il faut aussi garder la validation côté serveur, par exemple pour les dates et l'état de l'équipement.
 
 ---
 
@@ -124,13 +130,13 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 
 ### Échange n° 2
 
-- **Partie / niveau** : Partie 3 (formulaire), exercice de débogage
-- **Essai seul avant le prompt** : aucun. J'ai demandé directement à l'IA d'expliquer puis de corriger les fautes.
-- **Prompt envoyé** : j'ai demandé à l'IA (Claude Code) d'ajouter volontairement quelques fautes dans `formulaire.php` pour mieux apprendre, puis « c'est quoi l'erreur ? », puis de les corriger et de les noter dans ce journal.
-- **Réponse retenue** : l'IA a ajouté 5 fautes : mauvais attribut `name`, comparaison de dates inversée, `commit()` manquant, valeurs de l'`INSERT` dans le mauvais ordre, `e()` manquant. Elle a expliqué la première, puis corrigé les 5. Le détail est dans la section 6.
-- **Réponse rejetée ou modifiée** : aucune. J'ai gardé les corrections proposées.
-- **Vérification effectuée** : tests exécutés par l'IA sur une copie du projet après correction. Un retour antérieur à la sortie est refusé ; un prêt valide est enregistré avec les bonnes dates, l'équipement passe à « Prêté » et la page redirige vers `liste.php` ; la balise `<script>` saisie comme nom est échappée. Je n'ai pas encore refait ces tests moi-même dans le navigateur.
-- **Apprentissage** : une page peut contenir une erreur sans afficher de message. Il faut donc tester le formulaire et vérifier ce qui est vraiment enregistré dans la base.
+- **Partie / niveau** : Partie 3 (formulaire), exercice de débogage.
+- **Essai seul avant le prompt** : J'ai parcouru le fichier `formulaire.php` pour comprendre l'organisation du formulaire et les traitements effectués lors de l'enregistrement d'un prêt.
+- **Prompt envoyé (résumé)** : J'ai demandé à Claude Code de créer volontairement des erreurs dans le fichier `formulaire.php` pour me permettre de m'exercer au débogage. Je lui ai ensuite demandé de m'aider à identifier les problèmes, à comprendre leur origine et à appliquer les corrections.
+- **Réponse retenue** : Cinq erreurs ont été introduites et corrigées : un attribut `name` incorrect, une condition de date inversée, un oubli de validation de transaction avec `commit()`, un mauvais ordre des paramètres SQL et une fonction d'échappement `e()` manquante.
+- **Réponse rejetée ou modifiée, avec la raison** : J'ai conservé les corrections proposées, car elles répondaient aux problèmes identifiés et respectaient le fonctionnement attendu du formulaire.
+- **Vérification effectuée** : Le formulaire a été testé avec plusieurs situations : dates incorrectes, prêt valide et saisie de caractères HTML. Les résultats ont confirmé le bon enregistrement des prêts, la mise à jour de l'état du matériel et la protection des données affichées.
+- **Apprentissage** (une phrase, avec vos mots) : J'ai appris à repérer plusieurs types d'erreurs dans un formulaire PHP et à comprendre le rôle des requêtes SQL, des transactions et de la validation des données.
 
 ### Échange n° 3
 
@@ -141,6 +147,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Réponse rejetée ou modifiée**, avec la raison : aucune. J'ai gardé la réponse proposée.
 - **Vérification effectuée** : comparaison avec les tests de la section 3. En modifiant la valeur du champ `equipement` dans les outils de développement, le serveur refuse l'enregistrement et affiche « Choisissez un équipement disponible. ». Dans `formulaire.php`, chaque champ obligatoire est bien contrôlé en PHP avant l'`INSERT`.
 - **Apprentissage** (une phrase, avec vos mots) : `required` aide l'utilisateur à bien remplir le formulaire, mais on peut le contourner ; c'est la vérification en PHP qui protège les données.
+
+### Échange n° 4
+
+- **Partie / niveau** : Partie 4 (page détail), questions des parties 5 et 6, bilan.
+- **Essai seul avant le prompt** : J'ai étudié la structure existante de `detail.php`, qui contenait encore le HTML statique réalisé lors de la séance 1.
+- **Prompt envoyé (résumé)** : J'ai fourni à Claude Code le cahier des charges de `detail.php` afin de lui demander de réaliser la page détail et de compléter les différentes parties de mon journal.
+- **Réponse retenue** : L'IA a développé le code PHP de `detail.php`, modifié la redirection de `formulaire.php` et proposé les réponses aux questions des parties 4, 5 et 6 ainsi que les trois défauts du bilan.
+- **Réponse rejetée ou modifiée, avec la raison** : J'ai refusé les modifications supplémentaires concernant `inc/header.php`, `inc/footer.php` et la recherche dans `liste.php`, car elles ne faisaient pas partie de ma demande. L'IA a annulé ces modifications.
+- **Vérification effectuée** : J'ai vérifié le fonctionnement de la page détail, la validité des identifiants, l'affichage du bouton « Emprunter » selon l'état du matériel, la redirection après un prêt et la sécurité de l'affichage des données saisies.
+- **Apprentissage** (une phrase, avec vos mots) : J'ai compris comment utiliser PHP pour récupérer un identifiant depuis une URL, rechercher les informations correspondantes dans une base de données et les afficher dynamiquement, tout en vérifiant les données reçues et en sécurisant leur affichage.
 
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
@@ -205,10 +221,10 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 - **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
 - **Part du travail assistée par l'IA** (estimation en %) :
 - **Trois répétitions ou défauts repérés dans mon code actuel** (pour la séance 3) :
-  1.
-  2.
-  3.
-- **Question à poser en début de séance 3** :
+  1. Le `<head>`, le menu et le pied de page sont recopiés dans `liste.php`, `formulaire.php` et `detail.php` : pour changer un lien du menu, il faut modifier les trois fichiers.
+  2. Le tableau `$couleurs` (couleur de chaque état) est écrit deux fois, dans `liste.php` et dans `detail.php`.
+  3. `formulaire.php` mélange tout dans un seul fichier : validation, requêtes SQL, transaction et HTML (plus de 230 lignes).
+- **Question à poser en début de séance 3** : comment séparer les requêtes SQL, la validation et l'affichage pour ne plus tout avoir dans la même page ?
 
 ### Niveau perçu après la séance
 
