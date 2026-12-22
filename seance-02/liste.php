@@ -2,7 +2,14 @@
 require __DIR__ . '/inc/db.php';
 
 $pdo = connecter();
-$equipements = $pdo->query('SELECT * FROM equipements ORDER BY reference')->fetchAll();
+
+
+$q = trim($_GET['q'] ?? '');
+
+// Requête préparée : $q est envoyé séparément du code SQL
+$requete = $pdo->prepare('SELECT * FROM equipements WHERE designation LIKE ? ORDER BY reference');
+$requete->execute(['%' . $q . '%']);
+$equipements = $requete->fetchAll();
 
 // Couleur de la pastille  
 $couleurs = [
@@ -19,6 +26,16 @@ require __DIR__ . '/inc/header.php';
   <main class="container my-4">
 
     <h1 class="h2">Équipements</h1>
+
+    <form method="get" action="liste.php" class="row g-2 my-3">
+      <div class="col-auto">
+        <label for="q" class="visually-hidden">Désignation</label>
+        <input type="search" id="q" name="q" class="form-control" placeholder="Rechercher une désignation" value="<?= e($q) ?>">
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+      </div>
+    </form>
 
     <div class="table-responsive">
     <table class="table table-striped table-hover">

@@ -36,7 +36,7 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 14:10 | 3 | J'ai commencé par étudier le cahier des charges de `formulaire.php`. J'ai écrit le traitement PHP à partir de ce cahier des charges, avec l'aide de l'IA pour la syntaxe. J'ai ensuite relu le code et effectué les 6 tests dans le navigateur. Tous les résultats étaient conformes. | Comprendre pourquoi il faut vérifier les données côté serveur alors que le formulaire a déjà `required`. | Question posée à l'IA (échange n° 3) et comparaison avec mes tests : `required` est vérifié par le navigateur et peut être contourné. Le serveur, lui, refuse l'équipement modifié dans les outils de développement. |
 | 15:30 | 4 | Page `detail.php` écrite avec l'aide de l'IA (échange n° 4), à partir de ma page HTML de la séance 1. Elle lit l'`id` dans l'URL, affiche la référence, la désignation et l'état, puis l'historique des prêts du plus récent au plus ancien. Le bouton « Emprunter » s'affiche seulement si l'équipement est disponible et ouvre `formulaire.php?equipement=...`. La redirection de `formulaire.php` mène maintenant à la page de l'équipement, et non plus à `liste.php`. | Un `id` peut être absent, être du texte (`abc`) ou ne correspondre à aucun équipement (`999`). Dans tous ces cas, il faut un message d'erreur et le code 404. | `filter_input` avec `FILTER_VALIDATE_INT` vérifie que l'`id` est un entier positif. Si l'`id` est invalide ou si `fetch()` renvoie `false`, `http_response_code(404)` est appelé avant le HTML, car le code HTTP part avant le contenu de la page. |
 | 15:45 | 5 | 45 lignes identiques comptées entre les trois pages. Avec l'IA (échange n° 5), création de `inc/header.php` (`<head>` et menu) et de `inc/footer.php` (pied de page et script Bootstrap). `liste.php`, `formulaire.php` et `detail.php` les appellent avec `require`. | Le titre et le lien actif du menu changent selon la page, alors que l'en-tête est maintenant le même fichier pour toutes. | Chaque page définit `$titre` et `$pageActive` avant le `require`. L'en-tête s'en sert pour le `<title>`, la classe `active` et `aria-current`. |
-| | 6 | | | |
+| | 6 | Recherche par désignation ajoutée dans `liste.php` avec une requête préparée. Comparaison avec une version concaténée (expérience A) et affichage du nom de l'emprunteur sans puis avec `e()` dans `detail.php` (expérience B). | Comprendre pourquoi `' OR '1'='1` affiche tous les équipements, et pourquoi la requête préparée n'empêche pas la faille XSS. | Avec la concaténation, l'apostrophe ferme la chaîne et la suite est lue comme du SQL. Avec la requête préparée, la saisie reste un simple texte. Pour la faille XSS, le problème vient de l'affichage : il faut utiliser `e()`. |
 | | 7 | | | |
 
 ### Questions posées par le TP
@@ -78,6 +78,10 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 > Réponse : Non, une requête préparée ne suffit pas. Elle protège la base contre l'injection SQL, car la valeur est envoyée séparément de la requête. Mais elle n'empêche pas d'enregistrer un nom comme `<script>alert(1)</script>`. Si la page affiche ce nom sans échappement, le navigateur exécute le script.
 >
 > Les deux ne sont pas interchangeables : la requête préparée sert quand on envoie une valeur à la base, et `e()` (donc `htmlspecialchars`) sert quand on affiche une valeur dans la page HTML. Il faut aussi garder la validation côté serveur, par exemple pour les dates et l'état de l'équipement.
+>
+> **Quand la requête préparée suffit** : quand on envoie une valeur à la base (`WHERE`, `INSERT`, `UPDATE`) et que le seul risque est l'injection SQL. Exemple : la recherche `q` dans `liste.php`. Elle ne protège que les valeurs : un nom de table ou de colonne ne peut pas être remplacé par un `?`.
+>
+> **Quand l'échappement HTML reste nécessaire** : chaque fois qu'on affiche dans une page une donnée qui peut venir d'un utilisateur, même si elle sort de la base. Exemple : le nom de l'emprunteur dans `detail.php`. L'`INSERT` préparé enregistre `<script>alert('XSS')</script>` sans problème, et c'est l'affichage sans `e()` qui le rend dangereux.
 
 ---
 
@@ -98,19 +102,19 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 
 ### Expérience A : injection SQL
 
-- **Requête avec concaténation** (copiez la ligne de code) :
-- **Recherche normale** (valeur saisie et résultat) :
-- **Recherche `' OR '1'='1`** : requête obtenue, résultat affiché, explication :
-- **Correction appliquée** (copiez la ligne de code) :
-- **Résultat après correction** :
+- **Requête avec concaténation** (copiez la ligne de code) : `$pdo->query("SELECT * FROM equipements WHERE designation LIKE '%$q%' ORDER BY reference")`
+- **Recherche normale** (valeur saisie et résultat) : `Vid` : un seul équipement, VP-001 (Vidéoprojecteur).
+- **Recherche `' OR '1'='1`** : requête obtenue, résultat affiché, explication : la requête devient `SELECT * FROM equipements WHERE designation LIKE '%' OR '1'='1%' ORDER BY reference`. Les 4 équipements sont renvoyés. L'apostrophe saisie ferme la chaîne, et la suite est lue comme du SQL. Ici, c'est `LIKE '%'` qui accepte toutes les lignes, car `'1'='1%'` est faux.
+- **Correction appliquée** (copiez la ligne de code) : `$requete = $pdo->prepare('SELECT * FROM equipements WHERE designation LIKE ? ORDER BY reference');` puis `$requete->execute(['%' . $q . '%']);`
+- **Résultat après correction** : La recherche `' OR '1'='1` affiche « Aucun équipement », car elle est traitée comme un simple texte. La recherche `Vid` renvoie toujours VP-001.
 
 ### Expérience B : faille XSS
 
-- **Ligne de code sans échappement** :
-- **Valeur enregistrée** :
-- **Comportement observé dans la page** :
-- **Explication** :
-- **Correction appliquée et résultat** :
+- **Ligne de code sans échappement** : `<?= $pret['emprunteur'] ?>` (`detail.php`, ligne 91)
+- **Valeur enregistrée** : `<script>alert('XSS')</script>` comme nom d'emprunteur
+- **Comportement observé dans la page** : Sans `e()`, une alerte « XSS » s'ouvre au chargement de `detail.php?id=3`. Le nom n'apparaît pas dans l'historique, car le navigateur a exécuté la balise `<script>` au lieu de l'afficher.
+- **Explication** : la requête préparée enregistre le nom sans le modifier. Sans échappement, le navigateur lit ce nom comme du code HTML et exécute le script au lieu d'afficher le texte.
+- **Correction appliquée et résultat** : `<?= e($pret['emprunteur']) ?>`. Le HTML contient maintenant `&lt;script&gt;` : le nom s'affiche comme du texte et aucune alerte n'apparaît. La base a ensuite été réinitialisée avec `php init.php`.
 
 ---
 
@@ -168,6 +172,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée** : J'ai vérifié que le HTML généré avant et après la factorisation restait identique, à l'exception des espaces et des commentaires. J'ai également vérifié qu'un identifiant inexistant renvoyait toujours une erreur 404 et qu'un prêt valide redirigeait correctement vers la page de l'équipement.
 - **Apprentissage** (une phrase, avec vos mots) : J'ai compris que `require` permet de réutiliser un même morceau de code dans plusieurs pages PHP et d'éviter les répétitions, à condition de préparer les variables nécessaires avant son inclusion.
 
+### Échange n° 6
+
+- **Partie / niveau** : Partie 6 (sécurité)
+- **Essai seul avant le prompt** : J'avais déjà la recherche avec requête préparée dans `liste.php` et la fonction `e()` dans `detail.php`. J'avais aussi dans ce journal la version concaténée et la ligne sans échappement à tester.
+- **Prompt envoyé (résumé)** : J'ai demandé de l'aide pour réaliser les expériences A (injection SQL) et B (faille XSS), en comprenant les différences entre les versions vulnérables et corrigées.
+- **Réponse retenue** : J'ai réalisé moi-même l'injection SQL, mais j'ai rencontré des difficultés pour comprendre et réaliser certains tests. Avec l'aide de l'IA, j'ai pu poursuivre les expériences, comparer les versions vulnérables et corrigées, puis vérifier la restauration du code initial et de la base de données.
+- **Réponse rejetée ou modifiée, avec la raison** : Aucune réponse rejetée. J'ai conservé les explications proposées après avoir pris connaissance des résultats des tests.
+- **Vérification effectuée** : Tests exécutés par l'IA avec `curl` et un Chrome automatisé : 4 équipements affichés avec la concaténation et aucun avec la requête préparée ; une alerte sans `e()` et aucune avec `e()`.
+- **Apprentissage** (une phrase, avec vos mots) : J'ai appris que la requête préparée protège la base contre l'injection SQL, que `e()` protège la page contre la faille XSS, et que l'une ne remplace pas l'autre.
+
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
@@ -200,27 +214,31 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 **1. Différence entre GET et POST, avec un usage de chacun dans l'application**
 
-> Réponse :
+> Réponse : GET permet de récupérer ou d'afficher des informations. COmme afficher la liste des équipements disponibles.
+ POST permet d'envoyer des données au serveur, par exemple prenvoyer le formulaire pour enregistrer un nouveau prêt.
 
 **2. Pourquoi une requête préparée plutôt qu'une concaténation ?**
 
-> Réponse :
+> Réponse : Une requête préparée permet de séparer le code SQL des données envoyées par l'utilisateur. Elle protège notamment contre les injections SQL, contrairement à la concaténation qui peut permettre de modifier une requête SQL.
 
 **3. Rôle de `htmlspecialchars`, et faille évitée**
 
-> Réponse :
+> Réponse : `htmlspecialchars` transforme les caractères spéciaux en entités HTML avant leur affichage. Cela permet d'éviter les attaques XSS, qui consistent à injecter du code HTML ou JavaScript malveillant dans une page.
 
 **4. Pourquoi rediriger après un POST réussi ?**
 
-> Réponse :
+> Réponse : Pour éviter que le formulaire soit soumis une deuxième fois lorsque l'utilisateur actualise la page. La redirection permet de revenir sur une page en GET après l'enregistrement.
 
 **5. Différence entre `include` et `require`**
 
-> Réponse :
+> Réponse : Les deux permettent d'intégrer un fichier PHP dans un autre. La différence est que `include` génère un avertissement si le fichier est introuvable, mais le script continue. `require` provoque une erreur bloquante et arrête l'exécution du script.
 
 **6. Deux défauts de l'organisation actuelle du code (une page, un fichier)**
 
 > Réponse :
+>
+> - Le code HTML, PHP et SQL est parfois regroupé dans un même fichier, ce qui rend le code plus difficile à lire et à maintenir.
+> - Certaines parties du code peuvent être répétées dans plusieurs pages, ce qui complique les modifications et augmente le risque d'incohérences.
 
 ---
 
