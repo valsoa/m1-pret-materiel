@@ -1,5 +1,5 @@
 <?php
-// Variables à définir avant le require : $titre et $pageActive ('liste' ou 'formulaire')
+// Variables à définir avant le require : $titre et $pageActive ('liste', 'formulaire' ou 'historique')
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -47,6 +47,10 @@
 
             <li class="nav-item">
               <a class="nav-link <?= $pageActive === 'formulaire' ? 'active' : '' ?>" href="formulaire.php" <?= $pageActive === 'formulaire' ? 'aria-current="page"' : '' ?>>Nouveau prêt</a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link <?= $pageActive === 'historique' ? 'active' : '' ?>" href="historique.php" <?= $pageActive === 'historique' ? 'aria-current="page"' : '' ?>>Historique</a>
             </li>
 
           </ul>

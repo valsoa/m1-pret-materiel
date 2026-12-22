@@ -1,12 +1,6 @@
 <?php
 require __DIR__ . '/inc/db.php';
 
-// Affiche une date AAAA-MM-JJ au format JJ/MM/AAAA
-function dateFr(string $date): string
-{
-    return date('d/m/Y', strtotime($date));
-}
-
 // L'identifiant doit être un entier positif, sinon $id vaut false ou null
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
@@ -92,6 +86,11 @@ require __DIR__ . '/inc/header.php';
               retour prévu le <?= e(dateFr($pret['date_retour_prevue'])) ?>
               <?php if ($pret['date_retour_effective'] !== null): ?>
                 · rendu le <?= e(dateFr($pret['date_retour_effective'])) ?>
+              <?php else: ?>
+                <form action="retour.php" method="post" class="mt-2">
+                  <input type="hidden" name="pret" value="<?= (int) $pret['id'] ?>">
+                  <button type="submit" class="btn btn-sm btn-primary">Enregistrer le retour</button>
+                </form>
               <?php endif; ?>
             </li>
           <?php endforeach; ?>

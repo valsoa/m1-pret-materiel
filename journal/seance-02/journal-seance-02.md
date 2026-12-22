@@ -5,7 +5,7 @@
 | **Numéro ETU** | ETU002420 |
 | **Nom et prénom** | FANOMEZANTSOA Manoaniaina Valisoa |
 | **Date** |22-12-2026 |
-| **Durée réelle** | |
+| **Durée réelle** | Environ 3 h |
 | **Dépôt public** | https://github.com/valsoa/m1-pret-materiel |
 | **Chemin de ce journal** | journal/seance-02/journal-seance-02.md |
 | **Dernier commit** | |
@@ -36,8 +36,8 @@ Auto-évaluation de départ : cochez le niveau perçu, de 1 (jamais fait) à 4 (
 | 14:10 | 3 | J'ai commencé par étudier le cahier des charges de `formulaire.php`. J'ai écrit le traitement PHP à partir de ce cahier des charges, avec l'aide de l'IA pour la syntaxe. J'ai ensuite relu le code et effectué les 6 tests dans le navigateur. Tous les résultats étaient conformes. | Comprendre pourquoi il faut vérifier les données côté serveur alors que le formulaire a déjà `required`. | Question posée à l'IA (échange n° 3) et comparaison avec mes tests : `required` est vérifié par le navigateur et peut être contourné. Le serveur, lui, refuse l'équipement modifié dans les outils de développement. |
 | 15:30 | 4 | Page `detail.php` écrite avec l'aide de l'IA (échange n° 4), à partir de ma page HTML de la séance 1. Elle lit l'`id` dans l'URL, affiche la référence, la désignation et l'état, puis l'historique des prêts du plus récent au plus ancien. Le bouton « Emprunter » s'affiche seulement si l'équipement est disponible et ouvre `formulaire.php?equipement=...`. La redirection de `formulaire.php` mène maintenant à la page de l'équipement, et non plus à `liste.php`. | Un `id` peut être absent, être du texte (`abc`) ou ne correspondre à aucun équipement (`999`). Dans tous ces cas, il faut un message d'erreur et le code 404. | `filter_input` avec `FILTER_VALIDATE_INT` vérifie que l'`id` est un entier positif. Si l'`id` est invalide ou si `fetch()` renvoie `false`, `http_response_code(404)` est appelé avant le HTML, car le code HTTP part avant le contenu de la page. |
 | 15:45 | 5 | 45 lignes identiques comptées entre les trois pages. Avec l'IA (échange n° 5), création de `inc/header.php` (`<head>` et menu) et de `inc/footer.php` (pied de page et script Bootstrap). `liste.php`, `formulaire.php` et `detail.php` les appellent avec `require`. | Le titre et le lien actif du menu changent selon la page, alors que l'en-tête est maintenant le même fichier pour toutes. | Chaque page définit `$titre` et `$pageActive` avant le `require`. L'en-tête s'en sert pour le `<title>`, la classe `active` et `aria-current`. |
-| | 6 | Recherche par désignation ajoutée dans `liste.php` avec une requête préparée. Comparaison avec une version concaténée (expérience A) et affichage du nom de l'emprunteur sans puis avec `e()` dans `detail.php` (expérience B). | Comprendre pourquoi `' OR '1'='1` affiche tous les équipements, et pourquoi la requête préparée n'empêche pas la faille XSS. | Avec la concaténation, l'apostrophe ferme la chaîne et la suite est lue comme du SQL. Avec la requête préparée, la saisie reste un simple texte. Pour la faille XSS, le problème vient de l'affichage : il faut utiliser `e()`. |
-| | 7 | | | |
+| 18:26 | 6 | Recherche par désignation ajoutée dans `liste.php` avec une requête préparée. Comparaison avec une version concaténée (expérience A) et affichage du nom de l'emprunteur sans puis avec `e()` dans `detail.php` (expérience B). | Comprendre pourquoi `' OR '1'='1` affiche tous les équipements, et pourquoi la requête préparée n'empêche pas la faille XSS. | Avec la concaténation, l'apostrophe ferme la chaîne et la suite est lue comme du SQL. Avec la requête préparée, la saisie reste un simple texte. Pour la faille XSS, le problème vient de l'affichage : il faut utiliser `e()`. |
+| 18:57 | 7 | Défi A (retour de prêt) : bouton « Enregistrer le retour » pour les prêts en cours dans l'historique de `detail.php` et dans la nouvelle page `historique.php`, et traitement dans `retour.php` (POST, transaction). Détails dans la section 7. | Le retour modifie deux tables (`prets` et `equipements`), et il ne faut pas pouvoir enregistrer deux fois le même retour. | Une transaction regroupe les deux `UPDATE` : ils sont validés ou annulés ensemble. La condition `date_retour_effective IS NULL` et `rowCount()` permettent de refuser un retour déjà enregistré. |
 
 ### Questions posées par le TP
 
@@ -182,6 +182,16 @@ Un bloc par échange. Si aucune IA n'est utilisée, écrivez « aucun usage » e
 - **Vérification effectuée** : Tests exécutés par l'IA avec `curl` et un Chrome automatisé : 4 équipements affichés avec la concaténation et aucun avec la requête préparée ; une alerte sans `e()` et aucune avec `e()`.
 - **Apprentissage** (une phrase, avec vos mots) : J'ai appris que la requête préparée protège la base contre l'injection SQL, que `e()` protège la page contre la faille XSS, et que l'une ne remplace pas l'autre.
 
+### Échange n° 7
+
+- **Partie / niveau** : Partie 7, défi A (retour de prêt), niveau 3.
+- **Essai seul avant le prompt** : J'ai commencé à coder la fonctionnalité de retour de prêt en m'appuyant sur les fichiers existants, puis j'ai demandé à Claude Code de m'aider à compléter et corriger l'implémentation.
+- **Prompt envoyé (résumé)** : J'ai transmis à Claude Code la consigne du défi A et mon début de code afin qu'il m'aide à compléter la gestion du retour de prêt, avec la méthode POST et une transaction SQLite.
+- **Réponse retenue** : L'IA a généré le code de `retour.php`, modifié `historique.php` et ajouté le bouton « Enregistrer le retour » dans l'historique des prêts en cours. Elle a également réalisé les captures de la section 7.
+- **Réponse rejetée ou modifiée, avec la raison** : Réponse modifiée : après comparaison avec l'énoncé, j'ai demandé de déplacer le bouton dans `detail.php`, car il devait apparaître dans l'historique des prêts de la page détail.
+- **Vérification effectuée** : L'IA a exécuté les tests de la section 7 à l'aide de commandes : retour valide, second envoi refusé (409), requête GET refusée (405), identifiant invalide (400) et prêt inexistant (409).
+- **Apprentissage** : J'ai appris qu'une modification de données doit passer par POST et qu'une transaction SQLite permet de garantir que la date de retour est enregistrée et que l'équipement repasse à l'état « Disponible » ensemble.
+
 *(Dupliquez le bloc autant de fois que nécessaire.)*
 
 ---
@@ -203,10 +213,56 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 ## 7. Défi de niveau 3 (si réalisé)
 
-- **Défi choisi** (A, B, C ou D) :
-- **Démarche suivie** :
+- **Défi choisi** (A, B, C ou D) : A, retour de prêt
+- **Démarche suivie** : enregistrement du retour d'un prêt, avec un bouton affiché pour les prêts en cours dans l'historique de `detail.php` et dans `historique.php` (tous les prêts), et `retour.php` (traitement). Après le retour, on est redirigé vers la page de l'équipement.
+
+  | Choix | Justification |
+  |---|---|
+  | Méthode POST | Une modification de données ne doit pas être déclenchée par une simple consultation d'URL. |
+  | Vérification de l'état du prêt | Évite d'enregistrer plusieurs fois le même retour. |
+  | Requête préparée | Protège contre les injections SQL. |
+  | Transaction SQL | Garantit que les deux modifications sont effectuées ensemble ou annulées ensemble. |
+  | `date('now', 'localtime')` en SQL | Permet d'enregistrer la date effective du retour. |
+
 - **Résultat** (captures dans journal/seance-02/captures/) :
+
+  | Test | Résultat |
+  |---|---|
+  | Retour du prêt n° 3 (Hery, PC-014) | La date du jour est enregistrée, PC-014 passe de « Prêté » à « Disponible » et le bouton disparaît de l'historique. |
+  | Même retour envoyé une seconde fois | Refusé (code 409) : « Ce prêt n'existe pas ou son retour est déjà enregistré. » |
+  | Ouverture directe de `retour.php` (GET) | Refusée (code 405), aucune modification. |
+  | Identifiant absent ou `abc` | Refusé (code 400). |
+  | Prêt inexistant (`999`) | Refusé (code 409). |
+
+  Historique avant le retour, avec le bouton pour le prêt en cours :
+
+  ![Historique avant le retour](captures/retour-1-avant.png)
+
+  Historique après le retour :
+
+  ![Historique après le retour](captures/retour-2-apres.png)
+
+  Ouverture directe de `retour.php`, refusée :
+
+  ![Refus de la requête GET](captures/retour-3-refus-get.png)
+
+  Liste après le retour, PC-014 est « Disponible » :
+
+  ![Liste après le retour](captures/retour-4-liste-apres.png)
+
+  Page de l'équipement avant le retour, avec le bouton dans l'historique :
+
+  ![Détail avant le retour](captures/retour-5-detail-avant.png)
+
+  Page de l'équipement après le retour :
+
+  ![Détail après le retour](captures/retour-6-detail-apres.png)
+
 - **Limites constatées** :
+  - Il n'y a pas de connexion utilisateur : n'importe qui peut enregistrer un retour.
+  - Le formulaire n'a pas de jeton CSRF : un autre site pourrait faire envoyer la requête POST par le navigateur.
+  - La date du retour est toujours celle du jour : on ne peut pas saisir un retour fait la veille, ni annuler un retour enregistré par erreur.
+  - L'équipement redevient toujours « Disponible », même s'il est rendu en panne.
 
 ---
 
@@ -244,10 +300,10 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 ## 9. Bilan
 
-- **Une notion maintenant claire** :
-- **Une notion encore floue** :
-- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) :
-- **Part du travail assistée par l'IA** (estimation en %) :
+- **Une notion maintenant claire** : la différence entre la requête préparée, qui protège la base contre l'injection SQL, et `e()`, qui protège la page contre la faille XSS.
+- **Une notion encore floue** : les codes HTTP, en particulier quand choisir 400, 405 ou 409.
+- **Une ligne de code que je ne saurais pas expliquer** (fichier, ligne) : `http_response_code($code);` (`retour.php`, ligne 7)
+- **Part du travail assistée par l'IA** (estimation en %) : 50 %
 - **Trois répétitions ou défauts repérés dans mon code actuel** (pour la séance 3) :
   1. Le tableau `$couleurs` (couleur de chaque état) est écrit deux fois, dans `liste.php` et dans `detail.php`.
   2. `formulaire.php` mélange tout dans un seul fichier : validation, requêtes SQL, transaction et HTML.
@@ -258,19 +314,19 @@ Message d'erreur PHP ou SQL copié exactement, avec le fichier et la ligne indiq
 
 | Compétence | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
-| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☐ | ☐ |
-| Connexion et requêtes avec PDO | ☐ | ☐ | ☐ | ☐ |
-| Requêtes préparées | ☐ | ☐ | ☐ | ☐ |
-| Traitement d'un formulaire POST | ☐ | ☐ | ☐ | ☐ |
-| Échappement et failles XSS | ☐ | ☐ | ☐ | ☐ |
+| Écrire du SQL (CREATE, INSERT, SELECT) | ☐ | ☐ | ☑ | ☐ |
+| Connexion et requêtes avec PDO | ☐ | ☐ | ☑ | ☐ |
+| Requêtes préparées | ☐ | ☐ | ☑ | ☐ |
+| Traitement d'un formulaire POST | ☐ | ☐ | ☑ | ☐ |
+| Échappement et failles XSS | ☐ | ☑ | ☐ | ☐ |
 
 ---
 
 ## 10. Liste de contrôle avant rendu
 
-- [ ] `php init.php` recrée la base sans erreur
-- [ ] Numéro ETU renseigné en tête de journal
+- [x] `php init.php` recrée la base sans erreur
+- [x] Numéro ETU renseigné en tête de journal
 - [ ] Journal placé dans journal/seance-02/ du dépôt public
-- [ ] Captures dans journal/seance-02/captures/
+- [x] Captures dans journal/seance-02/captures/
 - [ ] Sources placées dans seance-02/, fichier `.sqlite` non versionné, commits poussés
 - [ ] Tag seance-02 créé et poussé
